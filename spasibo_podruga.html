@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Спасибо, что ты есть | Моей лучшей подруге</title>
+  <!-- Google Fonts: мягкий, дружеский стиль -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- canvas-confetti для праздничных эффектов -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fdeff2 0%, #ffe4ed 40%, #ffd9e8 100%);
+      font-family: 'Quicksand', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* Плавающие фоновые элементы (сердечки, смайлики) */
+    .floating-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .float-item {
+      position: absolute;
+      font-size: 1.6rem;
+      opacity: 0.35;
+      animation: floatAround 16s infinite ease-in-out;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.05));
+      pointer-events: none;
+    }
+
+    @keyframes floatAround {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-35px) rotate(6deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    /* Главная карточка */
+    .card {
+      background: rgba(255, 250, 245, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 70px 50px 70px 50px;
+      max-width: 700px;
+      width: 100%;
+      padding: 2rem 2rem 2rem;
+      box-shadow: 0 30px 50px rgba(255, 80, 120, 0.25), 0 10px 20px rgba(0,0,0,0.08);
+      z-index: 10;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      text-align: center;
+      animation: fadeSlide 0.8s ease-out;
+      transition: all 0.3s;
+    }
+
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(35px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Заголовок */
+    .title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #c13b66;
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sub {
+      background: #ffecf0;
+      display: inline-block;
+      padding: 0.3rem 1.4rem;
+      border-radius: 50px;
+      font-weight: 600;
+      color: #ac4e74;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+    .date-badge {
+      background: #ffe2ec;
+      border-radius: 40px;
+      padding: 5px 15px;
+      display: inline-block;
+      font-weight: 600;
+      color: #b94b72;
+      font-size: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* История / текст о пройденном пути */
+    .story-box {
+      background: #fff5f8;
+      border-radius: 40px;
+      padding: 1.2rem 1.5rem;
+      margin: 1rem 0 1.2rem;
+      text-align: left;
+      border-left: 7px solid #ff90b3;
+      box-shadow: 0 5px 12px rgba(241, 147, 187, 0.15);
+    }
+    .story-box p {
+      margin: 8px 0;
+      font-weight: 500;
+      color: #4a2e3a;
+      line-height: 1.45;
+    }
+    .signature {
+      text-align: right;
+      font-style: italic;
+      margin-top: 12px;
+      font-weight: 600;
+      color: #d45c86;
+    }
+
+    /* Качества (акцент на веру, терпение и тд) */
+    .qualities {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.9rem;
+      margin: 1.5rem 0;
+    }
+    .quality {
+      background: #ffffffdd;
+      border-radius: 50px;
+      padding: 0.6rem 0.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #b34e74;
+      backdrop-filter: blur(4px);
+      border: 1px solid #ffcfdd;
+      transition: 0.2s;
+    }
+    .quality span:first-child { font-size: 1.6rem; }
+    .quality:hover { transform: scale(1.02); background: #fff0f5; }
+
+    /* Блок кнопок — каждая выдаёт разный текст */
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin: 1.8rem 0 1rem;
+    }
+    .fancy-btn {
+      background: linear-gradient(110deg, #ff92b0, #ff779b);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 18px;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Quicksand', sans-serif;
+      box-shadow: 0 6px 14px rgba(255, 80, 110, 0.3);
+    }
+    .fancy-btn:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(110deg, #ff7fa0, #ff688e);
+      box-shadow: 0 12px 20px rgba(255, 70, 100, 0.4);
+    }
+    .fancy-btn:active { transform: translateY(1px); }
+
+    /* Ряд смайликов */
+    .smiley-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 15px 0 12px;
+    }
+    .smiley-strip span {
+      background: #fff0f5;
+      padding: 6px 12px;
+      border-radius: 50px;
+      font-size: 1.4rem;
+      transition: 0.15s;
+      cursor: default;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .smiley-strip span:hover { transform: scale(1.1); background: #ffe2ed; }
+
+    /* Всплывающий тост */
+    .toast-msg {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: #fff2f5ee;
+      backdrop-filter: blur(12px);
+      padding: 12px 28px;
+      border-radius: 80px;
+      font-weight: 600;
+      color: #bd3b62;
+      font-size: 1rem;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      border-left: 6px solid #ff7aa8;
+      transition: opacity 0.2s, transform 0.2s;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      font-family: 'Quicksand', sans-serif;
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    @media (max-width: 550px) {
+      .card { padding: 1.5rem; }
+      .title { font-size: 1.7rem; }
+      .fancy-btn { padding: 8px 14px; font-size: 0.85rem; }
+      .toast-msg { white-space: normal; text-align: center; width: 85%; font-size: 0.9rem; }
+    }
+    footer {
+      margin-top: 20px;
+      font-size: 0.7rem;
+      opacity: 0.6;
+      color: #b26b86;
+    }
+    .heart-divider {
+      font-size: 1.3rem;
+      letter-spacing: 5px;
+      margin: 6px 0;
+      color: #e88aa8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="floating-bg" id="floatingBg"></div>
+
+<div class="card">
+  <div class="title">
+    <span>💖 ТЫ САМАЯ ЛУЧШАЯ 💖</span>
+  </div>
+  <div class="sub">
+    ✨ Моей невероятной подруге ✨
+  </div>
+  <div class="date-badge">
+    📅 Наша дружба с сентября 2024 💫
+  </div>
+
+  <!-- Благодарность с упоминанием трудностей и веры -->
+  <div class="story-box">
+    <p>🌷 Дорогая моя подруга! Мы прошли через многое: <strong>обиды, ссоры, недопонимания</strong>… но каждый раз мы находили путь друг к другу. Это сделало нас только ближе. ❤️‍🩹</p>
+    <p>Я бесконечно благодарен тебе за то, что ты <strong>веришь в меня</strong>, даже когда я сам сомневаюсь. Твоя вера даёт мне силы двигаться вперёд. Ты — самый искренний, добрый и стойкий человек в моей жизни.</p>
+    <p>Спасибо, что несмотря на все бури, ты остаёшься рядом. Обещаю ценить каждую минуту нашей дружбы. Ты — моё вдохновение! 💕</p>
+    <div class="signature">Твой верный друг 🤝</div>
+  </div>
+
+  <!-- Качества, которые ценю особенно -->
+  <div class="qualities">
+    <div class="quality"><span>🙏✨</span><span>Вера в меня</span></div>
+    <div class="quality"><span>🕊️💞</span><span>Терпение</span></div>
+    <div class="quality"><span>💎🤍</span><span>Искренность</span></div>
+    <div class="quality"><span>🤗🌟</span><span>Поддержка</span></div>
+    <div class="quality"><span>🌈💪</span><span>Прощение</span></div>
+  </div>
+
+  <!-- ГРУППА КНОПОК - каждая выдаёт РАЗНЫЙ текст при нажатии -->
+  <div class="button-group">
+    <button class="fancy-btn" data-msg="💕 Спасибо, что веришь в меня! Ты даришь мне крылья. Ты самая лучшая! 💕">🙏 Спасибо за веру 🙏</button>
+    <button class="fancy-btn" data-msg="🤍 Помнишь наши ссоры? Мы смогли их преодолеть, потому что наша дружба сильнее. Ценю каждое примирение! 🤍">💪 Мы всё прошли 💪</button>
+    <button class="fancy-btn" data-msg="🥹 Ты не представляешь, как много значит твоя поддержка. Спасибо, что остаёшься рядом даже в трудные дни. Обнимаю! 🥹">🤗 Твоя поддержка 🤗</button>
+    <button class="fancy-btn" data-msg="🌟 С того самого сентября 2024 ты стала для меня родным человеком. Спасибо за твою душу. Ты лучше всех! 🌟">📅 Сентябрь 2024 📅</button>
+    <button class="fancy-btn" data-msg="💖 ТЫ САМАЯ ЛУЧШАЯ ПОДРУГА НА СВЕТЕ! Пусть наша дружба крепнет с каждым днём. Люблю тебя как друга! 💖">👑 ЛУЧШАЯ 👑</button>
+  </div>
+
+  <!-- Дружеские смайлики и сердечки -->
+  <div class="smiley-strip">
+    <span>😊💖</span>
+    <span>🤗💕</span>
+    <span>🥹🫶</span>
+    <span>😍✨</span>
+    <span>💞🌸</span>
+    <span>💗🤝</span>
+  </div>
+  <div class="heart-divider">
+    ❤️‍🔥 💖 💗 💓 💕
+  </div>
+  <footer>
+    🌹 Спасибо, что ты есть. Ты — чудо! 🌹
+  </footer>
+</div>
+
+<div id="dynamicToast" class="toast-msg">✨ Спасибо, подруга! ✨</div>
+
+<script>
+  // === 1) Фоновые плавающие элементы: сердечки, смайлики, звёздочки (дружеская магия) ===
+  const bgContainer = document.getElementById('floatingBg');
+  const iconsList = ['❤️', '💖', '💗', '💓', '💕', '💞', '🌸', '🌼', '😊', '🥰', '🤗', '🫶', '✨', '⭐', '💝', '🌺', '🌟', '💫'];
+  const itemsCount = 45;
+  for (let i = 0; i < itemsCount; i++) {
+    const el = document.createElement('div');
+    el.classList.add('float-item');
+    const randomIcon = iconsList[Math.floor(Math.random() * iconsList.length)];
+    el.textContent = randomIcon;
+    el.style.left = Math.random() * 100 + '%';
+    el.style.top = Math.random() * 100 + '%';
+    const size = 1 + Math.random() * 1.8;
+    el.style.fontSize = size + 'rem';
+    const duration = 12 + Math.random() * 18;
+    el.style.animationDuration = duration + 's';
+    el.style.animationDelay = (Math.random() * -20) + 's';
+    el.style.opacity = 0.2 + Math.random() * 0.45;
+    bgContainer.appendChild(el);
+  }
+
+  // === 2) Конфетти при загрузке (праздничный старт) ===
+  function burstConfetti(particles = 140, spreadVal = 70, yPos = 0.55, heartShape = false) {
+    if (heartShape) {
+      canvasConfetti({
+        particleCount: particles,
+        spread: spreadVal,
+        origin: { y: yPos, x: 0.5 },
+        startVelocity: 18,
+        colors: ['#ff6b8b', '#ff9eb5', '#ffb7c9', '#ffdae5', '#ff4d6d'],
+        shapes: ['heart'],
+        decay: 0.9
+      });
+    } else {
+      canvasConfetti({
+        particleCount: particles,
+        spread: spreadVal,
+        origin: { y: yPos, x: 0.5 },
+        startVelocity: 16,
+        colors: ['#ff9eb5', '#ff6f91', '#ffb3c6', '#ffd1dc', '#ff8aa8'],
+        decay: 0.9
+      });
+    }
+  }
+
+  window.addEventListener('load', () => {
+    burstConfetti(170, 75, 0.6);
+    setTimeout(() => { burstConfetti(110, 60, 0.7, true); }, 200);
+    setTimeout(() => { burstConfetti(200, 85, 0.5); }, 450);
+    setTimeout(() => {
+      canvasConfetti({ particleCount: 90, spread: 55, origin: { y: 0.65 }, colors: ['#ffb7c5', '#ff99bb'], shapes: ['heart'] });
+    }, 800);
+  });
+
+  // === 3) Универсальный тост с разными сообщениями ===
+  const toastEl = document.getElementById('dynamicToast');
+  function showMessage(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    setTimeout(() => {
+      toastEl.classList.remove('show');
+    }, 3000);
+  }
+
+  // === 4) Обработка всех кнопок: каждая выдает свой текст, плюс конфетти и мини-анимация ===
+  const buttons = document.querySelectorAll('.fancy-btn');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      // Получаем текст сообщения из data-msg или из содержимого, но data-msg задан явно
+      let msg = btn.getAttribute('data-msg');
+      if (!msg) msg = '💖 Ты невероятная! Спасибо за дружбу! 💖';
+      
+      // Показываем уникальное сообщение
+      showMessage(msg);
+      
+      // Эффект нажатия
+      btn.style.transform = 'scale(0.96)';
+      setTimeout(() => { btn.style.transform = ''; }, 150);
+      
+      // Маленький фейерверк конфетти при клике на любую кнопку
+      const randX = 0.3 + Math.random() * 0.4;
+      canvasConfetti({
+        particleCount: 45,
+        spread: 45,
+        origin: { y: 0.85, x: randX },
+        startVelocity: 12,
+        colors: ['#ff90b0', '#ffc2d4', '#ffdfe8']
+      });
+      // Добавляем иногда сердечки при клике
+      if (Math.random() > 0.5) {
+        canvasConfetti({
+          particleCount: 25,
+          spread: 35,
+          origin: { y: 0.8, x: 0.5 },
+          shapes: ['heart'],
+          colors: ['#ff779b', '#ffb7c9']
+        });
+      }
+    });
+  });
+
+  // === 5) Клик по элементам качеств — тоже приятные сообщения (дополнительное внимание) ===
+  const qualityDivs = document.querySelectorAll('.quality');
+  const qualityMessages = [
+    "🙏 Твоя вера в меня — самый ценный дар. Спасибо, что всегда веришь! 🙏",
+    "💞 Твоё терпение и доброта помогают нам расти вместе. Бесценно! 💞",
+    "✨ Твоя искренность сближает нас даже после ссор. Ты особенная ✨",
+    "🤗 Спасибо за поддержку в трудные минуты. Ты моя опора! 🤗",
+    "💎 Прощение — это то, чему я учусь у тебя. Спасибо, что даёшь второй шанс! 💎"
+  ];
+  qualityDivs.forEach((q, idx) => {
+    q.addEventListener('click', () => {
+      const msg = qualityMessages[idx % qualityMessages.length];
+      showMessage(msg);
+      // небольшой взрыв блёсток
+      canvasConfetti({
+        particleCount: 30,
+        spread: 35,
+        origin: { y: 0.75 },
+        startVelocity: 10,
+        colors: ['#ffb3c6', '#ffe0e8']
+      });
+      q.style.transform = 'scale(1.02)';
+      setTimeout(() => { q.style.transform = ''; }, 200);
+    });
+  });
+
+  // === 6) Клик по смайликам в strip — позитивный фидбек ===
+  const smileyItems = document.querySelectorAll('.smiley-strip span');
+  const smileyTexts = [
+    "🥰 Твоя улыбка делает мир ярче! Спасибо, что ты есть!",
+    "💕 Обнимаю тебя мысленно! Ты лучшая подруга!",
+    "🫶 Наша дружба — самое важное, что у меня есть!",
+    "😊 Пусть каждый твой день будет полон радости!",
+    "🌸 Ты как весенний цветок — красивая и нежная душой!",
+    "💗 Спасибо, что веришь в меня даже тогда, когда я падаю духом!"
+  ];
+  smileyItems.forEach((item, index) => {
+    item.addEventListener('click', () => {
+      const randomIdx = Math.floor(Math.random() * smileyTexts.length);
+      showMessage(smileyTexts[randomIdx]);
+      canvasConfetti({
+        particleCount: 25,
+        spread: 40,
+        origin: { y: 0.7 },
+        startVelocity: 8,
+        colors: ['#ffd966', '#ffb347']
+      });
+      item.style.transform = 'scale(1.15)';
+      setTimeout(() => { item.style.transform = ''; }, 150);
+    });
+  });
+
+  // === 7) Эффект для даты и заголовка (легкий интерактив) ===
+  const dateBadge = document.querySelector('.date-badge');
+  if (dateBadge) {
+    dateBadge.addEventListener('click', () => {
+      showMessage('❤️ Сентябрь 2024 навсегда в моём сердце — начало нашей удивительной дружбы! ❤️');
+      burstConfetti(60, 45, 0.7);
+    });
+  }
+  const titleSpan = document.querySelector('.title');
+  if (titleSpan) {
+    titleSpan.addEventListener('click', () => {
+      showMessage('ТЫ САМАЯ ЛУЧШАЯ ПОДРУГА ВО ВСЕЛЕННОЙ! 💖 Спасибо за всё!');
+      canvasConfetti({ particleCount: 100, spread: 70, origin: { y: 0.5 }, colors: ['#ff6f91', '#ffb3c6', '#ffd1dc'], shapes: ['heart'] });
+    });
+  }
+
+  // === 8) Финальное поздравление в консоль (секрет) ===
+  console.log('%c💎 ДЛЯ МОЕЙ ЛУЧШЕЙ ПОДРУГИ 💎', 'color: #c43a6b; font-size: 14px; font-weight: bold;');
+  console.log('%cМы прошли через обиды, ссоры, но ты всегда верила в меня. Спасибо! Ты самая лучшая. ❤️‍🩹', 'color: #ff7a9e; font-size: 12px;');
+
+  // Небольшая адаптация для мобильных: при клике на пустое место ничего не ломается
+  document.body.addEventListener('touchstart', (e) => {
+    // просто чтобы не было залипаний, ничего не делаем
+  });
+</script>
+</body>
+</html>
